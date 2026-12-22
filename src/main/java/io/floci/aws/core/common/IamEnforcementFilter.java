@@ -394,7 +394,7 @@ public class IamEnforcementFilter implements ContainerRequestFilter {
             }
         }
 
-        String region = requestContext.getRegion() == null ? config.defaultRegion() : requestContext.getRegion();
+        String region = RegionResolver.regionOrDefault(requestContext.getRegion(), config.defaultRegion());
         String accountId = requestContext.getAccountId() == null
                 ? accountResolver.resolve(auth)
                 : requestContext.getAccountId();
@@ -1910,7 +1910,7 @@ public class IamEnforcementFilter implements ContainerRequestFilter {
                 .map(ResourcePolicyProvider.ResourcePolicy::policyDocument)
                 .filter(doc -> doc != null && !doc.isBlank())
                 .toList();
-        String region = requestContext.getRegion() == null ? config.defaultRegion() : requestContext.getRegion();
+        String region = RegionResolver.regionOrDefault(requestContext.getRegion(), config.defaultRegion());
         String calledIn = regionCalled(action, resource, region);
         Map<String, List<String>> context = IamConditionContextResolver.withGlobalContext(
                 conditionContextResolver.withResourceContext(
@@ -2262,8 +2262,7 @@ public class IamEnforcementFilter implements ContainerRequestFilter {
             // no action maps the route. For both, S3 refuses an unknown key itself, under S3 auth
             // enforcement by verifying the signature and under IAM enforcement alone by asking
             // whether IAM holds the key.
-            String region = requestContext.getRegion() == null
-                    ? config.defaultRegion() : requestContext.getRegion();
+            String region = RegionResolver.regionOrDefault(requestContext.getRegion(), config.defaultRegion());
             // The policy of a VPC endpoint the request was made through limits an account's root as well.
             Caller caller = callerOf(akid, accountId, now,
                     accountRootChecked || throughEndpoint(connection, action, regionCalled(action, resource, region)));
@@ -2327,7 +2326,7 @@ public class IamEnforcementFilter implements ContainerRequestFilter {
         if (caller == null) {
             return Optional.empty();
         }
-        String region = requestContext.getRegion() == null ? config.defaultRegion() : requestContext.getRegion();
+        String region = RegionResolver.regionOrDefault(requestContext.getRegion(), config.defaultRegion());
         for (RequestResources.StatementRequest request : RequestResources.statementRequests(operation, statement,
                 names, partitioned, requestPartition(), region, accountId)) {
             Map<String, List<String>> context = new HashMap<>();

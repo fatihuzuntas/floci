@@ -1369,7 +1369,8 @@ public class CloudTrailService implements StoredResourceArns, Resettable {
             return null;
         }
         String issuerAccount = AwsArnUtils.accountOrDefault(origin.issuerArn(), regionResolver.getAccountId());
-        boolean root = "root".equals(AwsArnUtils.parse(origin.issuerArn()).resource());
+        AwsArnUtils.Arn issuerArn = AwsArnUtils.parse(origin.issuerArn());
+        boolean root = "root".equals(issuerArn.resource());
         ObjectNode issuer = mapper.createObjectNode();
         issuer.put("type", root ? "Root" : "IAMUser");
         if (origin.issuerId() != null) {
@@ -1380,7 +1381,7 @@ public class CloudTrailService implements StoredResourceArns, Resettable {
         if (root) {
             accountAlias(issuerAccount).ifPresent(alias -> issuer.put("userName", alias));
         } else {
-            issuer.put("userName", origin.issuerArn().substring(origin.issuerArn().lastIndexOf('/') + 1));
+            issuer.put("userName", issuerArn.resourceId());
         }
         return issuer;
     }

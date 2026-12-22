@@ -1096,7 +1096,7 @@ public class MwaaEnvironmentManager {
         // Same order as real MWAA: the startup script, then requirements.txt, then Airflow. The
         // exported environment is saved for the DAG-sync reinstall. A failing install is logged and
         // Airflow still starts; the first DAG-sync pass reads its exit code and installs again.
-        // The triggerer is restarted if it exits, since nothing else would bring it back.
+        // The triggerer and the scheduler are restarted if they exit, since nothing else would bring them back.
         return snapshot
                 + "if [ -f /startup.sh ]; then . /startup.sh || exit 1; fi\n"
                 + restore
@@ -1107,10 +1107,14 @@ public class MwaaEnvironmentManager {
                 + "(airflow users create --username \"$_AIRFLOW_WWW_USER_USERNAME\" "
                 + "--password \"$_AIRFLOW_WWW_USER_PASSWORD\" --firstname Admin --lastname User "
                 + "--role Admin --email admin@example.com || true); "
-                + "(while true; do airflow triggerer; echo 'airflow triggerer exited; restarting it' >&2; "
-                + "sleep 5; done) & "
-                + "airflow scheduler & "
+                + restartedOnExit("triggerer")
+                + restartedOnExit("scheduler")
                 + "exec airflow webserver";
+    }
+
+    private static String restartedOnExit(String component) {
+        return "(while true; do airflow " + component + "; echo 'airflow " + component
+                + " exited; restarting it' >&2; sleep 5; done) & ";
     }
 
     /**

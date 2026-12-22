@@ -513,12 +513,12 @@ class MwaaEnvironmentManagerTest {
         assertTrue(script.contains("airflow db migrate"));
         assertTrue(script.contains("airflow users create"));
         assertTrue(script.contains("(while true; do airflow triggerer; "));
-        assertTrue(script.contains("airflow scheduler &"));
+        assertTrue(script.contains("(while true; do airflow scheduler; "));
         assertTrue(script.contains("exec airflow webserver"));
         // migrate/user-create must precede the background triggerer and scheduler, not run inside
         // their background chain.
         assertTrue(script.indexOf("airflow db migrate") < script.indexOf("airflow triggerer"));
-        assertTrue(script.indexOf("airflow db migrate") < script.indexOf("airflow scheduler &"));
+        assertTrue(script.indexOf("airflow db migrate") < script.indexOf("airflow scheduler; "));
     }
 
     @Test
